@@ -1,44 +1,116 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import Header from "./Header";
-import Footer from "./Footer";
-import Login from "./Login";
-import ChatbotWrapper from "./ChatbotWrapper";
-import {APP_CONFIG_DEFAULTS} from "@/app-config";
+import { useEffect, useMemo, useState } from 'react';
+import { Room, RoomEvent } from 'livekit-client';
+import { motion } from 'motion/react';
+import { RoomAudioRenderer, RoomContext, StartAudio } from '@livekit/components-react';
+import { toastAlert } from '@/components/alert-toast';
+import { SessionView } from '@/components/session-view';
+import { Toaster } from '@/components/ui/sonner';
+import { Welcome } from '@/components/welcome';
+import useConnectionDetails from '@/hooks/useConnectionDetails';
+import type { AppConfig } from '@/lib/types';
+import { APP_CONFIG_DEFAULTS } from '@/app-config';
 
-export default function App() {
-  const [user, setUser] = useState<any>(null);
-  console.log(user);
+const MotionWelcome = motion.create(Welcome);
+const MotionSessionView = motion.create(SessionView);
+
+interface AppProps {
+  appConfig: AppConfig;
+}
+
+export default function App({ appConfig }: AppProps) {
+  const room = useMemo(() => new Room(), []);
+  const [sessionStarted, setSessionStarted] = useState(false);
+  const { refreshConnectionDetails, existingOrRefreshConnectionDetails } =
+    useConnectionDetails(appConfig);
 
   useEffect(() => {
-    const saveUser = localStorage.getItem("user");
-    if (saveUser) setUser(JSON.parse(saveUser));
-    console.log("save user", saveUser);
-  }, []);
+    const onDisconnected = () => {
+      setSessionStarted(false);
+      refreshConnectionDetails();
+    };
+    const onMediaDevicesError = (error: Error) => {
+      toastAlert({
+        title: 'Encountered an error with your media devices',
+        description: `${error.name}: ${error.message}`,
+      });
+    };
+    room.on(RoomEvent.MediaDevicesError, onMediaDevicesError);
+    room.on(RoomEvent.Disconnected, onDisconnected);
+    return () => {
+      room.off(RoomEvent.Disconnected, onDisconnected);
+      room.off(RoomEvent.MediaDevicesError, onMediaDevicesError);
+    };
+  }, [room, refreshConnectionDetails]);
 
-  const handleLogin = (userData: any) => {
-    setUser(userData);
-    localStorage.setItem("user", JSON.stringify(userData));
-  };
+  useEffect(() => {
+    let aborted = false;
+    if (sessionStarted && room.state === 'disconnected') {
+      Promise.all([
+        room.localParticipant.setMicrophoneEnabled(true, undefined, {
+          preConnectBuffer: appConfig.isPreConnectBufferEnabled,
+        }),
+        existingOrRefreshConnectionDetails().then((connectionDetails) =>{
+          navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+          room.connect(connectionDetails.serverUrl, connectionDetails.participantToken)
+        }),
+      ]).catch((error) => {
+        if (aborted) {
+          // Once the effect has cleaned up after itself, drop any errors
+          //
+          // These errors are likely caused by this effect rerunning rapidly,
+          // resulting in a previous run `disconnect` running in parallel with
+          // a current run `connect`
+          return;
+        }
 
-  const handleLogout = () => {
-    setUser(null);
-    localStorage.removeItem("user");
-  };
+        toastAlert({
+          title: 'There was an error connecting to the agent',
+          description: `${error.name}: ${error.message}`,
+        });
+      });
+    }
+    return () => {
+      aborted = true;
+      room.disconnect();
+    };
+  }, [room, sessionStarted, appConfig.isPreConnectBufferEnabled]);
 
-  // ✅ After login, render chatbot wrapped with header/footer
+  const { startButtonText } = appConfig;
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
-      <Header user={user} onLogout={handleLogout} />
-      <main style={{ flex: 1, padding: 20 }}>
-        {!user ? (
-          <Login onLogin={handleLogin} />
-        ) : (
-          <ChatbotWrapper appConfig={APP_CONFIG_DEFAULTS} />
-        )}
-      </main>
-      <Footer />
-    </div>
+    <main>
+      <MotionWelcome
+        key="welcome"
+        startButtonText={startButtonText}
+        onStartCall={() => setSessionStarted(true)}
+        disabled={sessionStarted}
+        initial={{ opacity: 1 }}
+        animate={{ opacity: sessionStarted ? 0 : 1 }}
+        transition={{ duration: 0.5, ease: 'linear', delay: sessionStarted ? 0 : 0.5 }}
+      />
+
+      <RoomContext.Provider value={room}>
+        <RoomAudioRenderer />
+        <StartAudio label="Start Audio" />
+        {/* --- */}
+        <MotionSessionView
+          key="session-view"
+          appConfig={appConfig}
+          disabled={!sessionStarted}
+          sessionStarted={sessionStarted}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: sessionStarted ? 1 : 0 }}
+          transition={{
+            duration: 0.5,
+            ease: 'linear',
+            delay: sessionStarted ? 0.5 : 0,
+          }}
+        />
+      </RoomContext.Provider>
+
+      <Toaster />
+    </main>
   );
 }

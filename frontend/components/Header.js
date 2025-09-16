@@ -1,20 +1,17 @@
-import React from 'react';
+"use client";
 
-export default function Header({ user, onLogout }) {
+import { useAuth } from "@/context/AuthContext";
+
+export default function Header() {
+  const { isLoggedIn, logout } = useAuth();
+
   return (
-    <header>
-      <div className="container" style={{display:'flex',justifyContent:'space-between',alignItems:'center',width:'100%'}}>
-        <div style={{display:'flex',alignItems:'center',gap:12}}>
-          <img src="" alt="" style={{width:36,height:36,borderRadius:8,background:'#fff'}}/>
-          <div>
-            <div style={{fontWeight:700}}>LiveKit Chatbot</div>
-            <div style={{fontSize:12,color:'#ddd'}}>Realtime chat/voice</div>
-          </div>
-        </div>
-        <div style={{display:'flex',alignItems:'center',gap:12}}>
-          <span style={{color:'#fff'}}>{user?.username}</span>
-          <button onClick={onLogout} style={{padding:'8px 12px'}}>Logout</button>
-        </div>
+    <header style={{ width: "100%", position: "absolute", top: "0", padding: "1rem", background: "black", display: "flex", justifyContent: "space-between" }}>
+      {<img src="pratham_logo.png" alt="" style={{width:50,height:50,borderRadius:8}}/>}
+      <div style={{fontSize:28,fontWeight:700,textAlign:'center'}}>Tarl Interview Chatbot</div>
+      <div style={{display:'flex',alignItems:'center',gap:12}}>
+        {/* <span style={{color:'#fff'}}>{user?.username}</span> */}
+        {isLoggedIn && <button onClick={logout} className="btn" style={{padding:'8px 12px'}}>Logout</button>}
       </div>
     </header>
   );

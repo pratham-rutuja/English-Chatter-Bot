@@ -4,7 +4,12 @@ import { headers } from 'next/headers';
 import { APP_CONFIG_DEFAULTS } from '@/app-config';
 import { ApplyThemeScript, ThemeToggle } from '@/components/theme-toggle';
 import { getAppConfig } from '@/lib/utils';
-import './globals.css';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import {AuthProvider} from "@/context/AuthContext";
+import "@/components/style.css";
+import "./globals.css";
+import { Metadata } from 'next';
 
 const publicSans = Public_Sans({
   variable: '--font-public-sans',
@@ -41,6 +46,10 @@ interface RootLayoutProps {
   children: React.ReactNode;
 }
 
+export const metadata: Metadata = {
+  title: "Tarl Interview Chabot",
+}
+
 export default async function RootLayout({ children }: RootLayoutProps) {
   const hdrs = await headers();
   const { accent, accentDark, pageTitle, pageDescription } = await getAppConfig(hdrs);
@@ -69,10 +78,16 @@ export default async function RootLayout({ children }: RootLayoutProps) {
       <body
         className={`${publicSans.variable} ${commitMono.variable} overflow-x-hidden antialiased`}
       >
-        {children}
-        <div className="group fixed bottom-0 left-1/2 z-50 mb-2 -translate-x-1/2">
-          <ThemeToggle className="translate-y-20 transition-transform delay-150 duration-300 group-hover:translate-y-0" />
-        </div>
+        <AuthProvider>
+          <Header />
+          <main className='main-container'>
+            {children}
+            <div className="group fixed bottom-0 left-1/2 z-50 mb-2 -translate-x-1/2">
+              <ThemeToggle className="translate-y-20 transition-transform delay-150 duration-300 group-hover:translate-y-0" />
+            </div>
+          </main>
+          <Footer />
+        </AuthProvider>
       </body>
     </html>
   );

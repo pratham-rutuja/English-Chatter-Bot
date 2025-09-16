@@ -1,50 +1,48 @@
-import { useState } from "react";
+"use client";
 
-export default function Login({ onLogin }) {
+import { useState } from "react";
+import "./style.css"
+
+export default function Login({ onSuccess }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
-    // 🔑 Replace with real authentication API call
     if (username === "admin" && password === "1234") {
-      onLogin({ username, token: "dummy-jwt-token" });
+      onSuccess();
     } else {
       alert("Invalid credentials");
     }
   };
 
   return (
-    <div style={{ display: "flex", height: "100vh", justifyContent: "center", alignItems: "center" }}>
-      <form
-        onSubmit={handleSubmit}
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "10px",
-          padding: "20px",
-          border: "1px solid #ccc",
-          borderRadius: "10px",
-          backgroundColor: "#f9f9f9",
-        }}
-      >
+    <div className="wrapper">
+      <form onSubmit={handleSubmit}>
         <h2>Login</h2>
-        <input
-          type="text"
-          placeholder="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          required
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <button type="submit">Login</button>
+        <div className="input-field">
+          <input type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)} required />
+          <label>Enter your email</label>
+        </div>
+        <div className="input-field">
+          <input type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)} required />
+          <label>Enter your password</label>
+        </div>
+        <div className="forget">
+          <label> {/* for="remember" */}
+            <input type="checkbox" id="remember" />
+            <p>Remember me</p>
+          </label>
+          <a href="#">Forgot password?</a>
+        </div>
+        <button type="submit" className="btn">Log In</button>
+        <div className="register">
+          <p>Don't have an account? <a href="#" style={{color: "blue"}}>Register</a></p>
+        </div>
       </form>
     </div>
   );
