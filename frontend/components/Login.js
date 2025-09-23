@@ -1,16 +1,24 @@
 "use client";
 
 import { useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 import "./style.css"
 
 export default function Login({ onSuccess }) {
+  const { login } = useAuth();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (username === "admin" && password === "1234") {
-      onSuccess();
+    const userInfo = {
+      "username": "admin",
+      "password": "1234"
+    };
+
+    if (username === userInfo.username && password === userInfo.password) {
+      localStorage.setItem("userInfo", JSON.stringify(userInfo));
+      login(userInfo);
     } else {
       alert("Invalid credentials");
     }

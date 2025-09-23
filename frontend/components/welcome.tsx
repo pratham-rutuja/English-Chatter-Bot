@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useAuth } from "@/context/AuthContext";
 import "@/components/style.css";
 import Header from './Header';
 import Footer from './Footer';
@@ -16,6 +17,8 @@ export const Welcome = ({
   onStartCall,
   ref,
 }: React.ComponentProps<'div'> & WelcomeProps) => {
+  const { t } = useAuth();
+
   return (
     <section
       ref={ref}
@@ -42,10 +45,10 @@ export const Welcome = ({
       </svg>
 
       <p className="text-fg1 max-w-prose pt-1 leading-6 font-medium">
-        Let's chat with Tarl Interview bot
+        { t("startMsg") }
       </p>
       <Button variant="primary" size="lg" onClick={onStartCall} className="mt-6 w-64 text-sm font-bold">
-        {startButtonText}
+        {t("startButtonText")}
       </Button>
       <Footer />
       {/* <footer className="fixed bottom-5 left-0 z-20 flex w-full items-center justify-center">

@@ -122,6 +122,19 @@ h2 {
   text-decoration: underline;
 }
 
+.lang_dropdown {
+  background: #fff;
+  color: #000;
+  font-weight: 600;
+  border: none;
+  padding: 12px 20px;
+  cursor: pointer;
+  border-radius: 3px;
+  font-size: 16px;
+  border: 2px solid transparent;
+  transition: 0.3s ease;
+}
+
 .btn {
   background: #fff;
   color: #000;

@@ -1,3 +1,4 @@
+// This is chatbot file
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
@@ -10,7 +11,6 @@ import { Toaster } from '@/components/ui/sonner';
 import { Welcome } from '@/components/welcome';
 import useConnectionDetails from '@/hooks/useConnectionDetails';
 import type { AppConfig } from '@/lib/types';
-import { APP_CONFIG_DEFAULTS } from '@/app-config';
 
 const MotionWelcome = motion.create(Welcome);
 const MotionSessionView = motion.create(SessionView);

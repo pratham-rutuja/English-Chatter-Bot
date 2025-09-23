@@ -1,0 +1,14 @@
+{
+  "en": {
+    "startMsg": "Let's chat with Tarl Interview bot",
+    "startButtonText": "START"
+  },
+  "hi": {
+    "startMsg": "आइए टार्ल इंटरव्यू बॉट से बात करें",
+    "startButtonText": "शुरू करें"
+  },
+  "mr": {
+    "startMsg": "चला, टार्ल इंटरव्ह्यू बॉटसोबत गप्पा मारूया",
+    "startButtonText": "सुरू करा"
+  }
+}
