@@ -26,7 +26,7 @@ export default function Login({ onSuccess }) {
 
   return (
     <div className="wrapper">
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column" }}>
         <h2>Login</h2>
         <div className="input-field">
           <input type="text"

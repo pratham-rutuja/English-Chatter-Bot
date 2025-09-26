@@ -17,6 +17,7 @@ export function AuthProvider({ children }) {
       setlang(savedLang);
       /* const savedUser = localStorage.getItem("userInfo");
       if(savedUser){
+        setUser(JSON.parse(savedUser));
         setIsLoggedIn(true);
       } */
   }, []);
